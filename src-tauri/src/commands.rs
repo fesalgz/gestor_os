@@ -1127,6 +1127,46 @@ pub fn limpar_todos_clientes(state: tauri::State<DatabaseState>) -> Result<(), S
 }
 
 #[tauri::command]
+pub fn resetar_banco_completo(state: tauri::State<DatabaseState>) -> Result<(), String> {
+    let mut conn_guard = state.conn.lock().map_err(|e| e.to_string())?;
+    // Fecha a conexão SQLite atual antes de apagar e recriar o arquivo do banco
+    *conn_guard = rusqlite::Connection::open_in_memory().map_err(|e| e.to_string())?;
+
+    if state.path.exists() {
+        std::fs::remove_file(&state.path)
+            .map_err(|e| format!("Erro ao remover banco de dados: {}", e))?;
+    }
+
+    let wal_path = state.path.with_extension("db-wal");
+    let shm_path = state.path.with_extension("db-shm");
+    let _ = std::fs::remove_file(wal_path);
+    let _ = std::fs::remove_file(shm_path);
+
+    // Remove logos salvos na pasta uploads vinculada ao app
+    if let Some(parent) = state.path.parent().and_then(|p| p.parent()) {
+        let uploads_dir = if parent.as_os_str().is_empty() {
+            std::path::PathBuf::from("uploads")
+        } else {
+            parent.join("uploads")
+        };
+        if uploads_dir.exists() {
+            let _ = std::fs::remove_dir_all(&uploads_dir);
+        }
+    }
+    if let Some(roaming) = dirs::data_dir() {
+        let app_uploads = roaming.join("com.salgatech.gestoros").join("uploads");
+        if app_uploads.exists() {
+            let _ = std::fs::remove_dir_all(&app_uploads);
+        }
+    }
+
+    *conn_guard = crate::db::init_db(&state.path)
+        .map_err(|e| format!("Erro ao recriar banco de dados do zero: {}", e))?;
+
+    Ok(())
+}
+
+#[tauri::command]
 pub fn exportar_backup(
     nome_arquivo: Option<String>,
     state: tauri::State<DatabaseState>,

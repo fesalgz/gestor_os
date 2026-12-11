@@ -20,28 +20,28 @@
             <nav class="sidebar-nav">
                 <ul class="nav">
                     <li class="nav-item">
-                        <a href="javascript:void(0)" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-link active">
-                            <i class="fas fa-chart-line" style="width: 20px; text-align: center;"></i> Dashboard
+                        <a href="javascript:void(0)" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-link active" title="Dashboard">
+                            <i class="fas fa-chart-line" style="width: 20px; text-align: center;"></i> <span>Dashboard</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="javascript:void(0)" onclick="navigate('clientes')" id="nav-clientes" class="nav-link">
-                            <i class="fas fa-users" style="width: 20px; text-align: center;"></i> Clientes
+                        <a href="javascript:void(0)" onclick="navigate('clientes')" id="nav-clientes" class="nav-link" title="Clientes">
+                            <i class="fas fa-users" style="width: 20px; text-align: center;"></i> <span>Clientes</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="javascript:void(0)" onclick="navigate('os')" id="nav-os" class="nav-link">
-                            <i class="fas fa-clipboard-list" style="width: 20px; text-align: center;"></i> Ordens de Serviço
+                        <a href="javascript:void(0)" onclick="navigate('os')" id="nav-os" class="nav-link" title="Ordens de Serviço">
+                            <i class="fas fa-clipboard-list" style="width: 20px; text-align: center;"></i> <span>Ordens de Serviço</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="javascript:void(0)" onclick="navigate('funcionarios')" id="nav-funcionarios" class="nav-link">
-                            <i class="fas fa-user-tie" style="width: 20px; text-align: center;"></i> Funcionários
+                        <a href="javascript:void(0)" onclick="navigate('funcionarios')" id="nav-funcionarios" class="nav-link" title="Funcionários">
+                            <i class="fas fa-user-tie" style="width: 20px; text-align: center;"></i> <span>Funcionários</span>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="javascript:void(0)" onclick="navigate('configuracoes')" id="nav-configuracoes" class="nav-link">
-                            <i class="fas fa-cog" style="width: 20px; text-align: center;"></i> Configurações
+                        <a href="javascript:void(0)" onclick="navigate('configuracoes')" id="nav-configuracoes" class="nav-link" title="Configurações">
+                            <i class="fas fa-cog" style="width: 20px; text-align: center;"></i> <span>Configurações</span>
                         </a>
                     </li>
                 </ul>
@@ -178,13 +178,13 @@
 
                         <!-- Filtros e Busca -->
                         <div style="margin: 15px 0 12px 0;">
-                            <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center;">
+                            <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;">
                                 <button class="btn btn-sm btn-secondary" onclick="loadOrdens('')">Todas</button>
                                 <button class="btn btn-sm btn-warning" onclick="loadOrdens('Aberto')">Abertas</button>
                                 <button class="btn btn-sm btn-success" onclick="loadOrdens('Finalizado')">Finalizadas</button>
                             </div>
                             <div style="display: flex; gap: 10px; align-items: center;">
-                                <div style="flex: 1;">
+                                <div style="flex: 1; min-width: 0;">
                                     <input type="text" id="input-busca-os" class="form-control" placeholder="Buscar por número da OS..." oninput="loadOrdens(statusFiltroAtual)" onkeyup="if(event.key==='Enter') loadOrdens(statusFiltroAtual)">
                                 </div>
                                 <button class="btn btn-secondary" onclick="loadOrdens(statusFiltroAtual)"><i class="fas fa-search"></i> Buscar</button>
@@ -192,7 +192,7 @@
                         </div>
 
                         <div class="table-responsive">
-                            <table class="table">
+                            <table class="table table-os">
                                 <thead>
                                     <tr>
                                         <th>OS</th>
@@ -201,7 +201,7 @@
                                         <th>Status</th>
                                         <th>Aparelho</th>
                                         <th>Valor</th>
-                                        <th style="min-width: 280px; text-align: center;">Ações</th>
+                                        <th class="th-acoes-os">Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabela-os-body">
@@ -399,6 +399,7 @@
                                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                                     <button class="btn btn-danger btn-sm" onclick="limparOsSistema()"><i class="fas fa-trash"></i> Limpar Todas as OS</button>
                                     <button class="btn btn-danger btn-sm" onclick="limparClientesSistema()"><i class="fas fa-users-slash"></i> Limpar Todos os Clientes</button>
+                                    <button class="btn btn-danger btn-sm" onclick="resetarBancoSistema()"><i class="fas fa-exclamation-triangle"></i> Resetar Banco do Zero</button>
                                 </div>
                             </div>
                         </div>

@@ -160,9 +160,6 @@ pub fn init_db(path: &Path) -> Result<Connection, rusqlite::Error> {
         )
     ", [])?;
 
-    // Migração automática: se estiver com o nome legado 'Cobrinha Games', atualiza para 'NOME EMPRESA'
-    let _ = conn.execute("UPDATE configuracoes SET nome_sistema = 'NOME EMPRESA' WHERE nome_sistema = 'Cobrinha Games'", []);
-
     let config_count: i64 = conn.query_row("SELECT COUNT(*) FROM configuracoes", [], |r| r.get(0)).unwrap_or(0);
     if config_count == 0 {
         let default_senha = std::env::var("DEFAULT_ADMIN_PASSWORD").unwrap_or_else(|_| "admin".to_string());

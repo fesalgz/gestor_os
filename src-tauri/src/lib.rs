@@ -154,6 +154,7 @@ pub fn run() {
             commands::get_tamanho_banco,
             commands::limpar_ordens_servico,
             commands::limpar_todos_clientes,
+            commands::resetar_banco_completo,
             commands::exportar_backup,
             commands::restaurar_backup,
         ])

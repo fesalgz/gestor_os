@@ -360,7 +360,7 @@ async function loadOrdens(statusFilter = '') {
                 <td>${o.selecao_aparelho || '-'} - ${o.aparelho_modelo || '-'}</td>
                 <td>${formatValorOs(o.valor, o.is_garantia)}</td>
                 <td style="text-align: center; vertical-align: middle;">
-                    <div style="display: inline-flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: nowrap;">
+                    <div class="os-actions-group">
                         <button class="btn btn-sm btn-info" onclick="imprimirOs(${o.id}, 'Entrada')" title="Imprimir Entrada"><i class="fas fa-print"></i> Entrada</button>
                         ${o.status !== 'Finalizado' ? `
                             <button class="btn btn-sm btn-success" onclick="abrirModalFinalizar(${o.id})" title="Finalizar OS"><i class="fas fa-check"></i> Finalizar</button>
@@ -843,7 +843,7 @@ async function imprimirOs(id, tipo = 'Entrada') {
             </div>
 
             <!-- 5. Detalhes do Serviço -->
-            <div class="bloco-secao">
+            <div class="bloco-secao bloco-expansivel">
                 <div class="secao-titulo">Detalhes do Serviço</div>
                 <div class="label">Problema Relatado:</div>
                 <div class="caixa-texto caixa-saida-problema">${ordem.descricao_problema || ''}</div>
@@ -852,7 +852,7 @@ async function imprimirOs(id, tipo = 'Entrada') {
             </div>
 
             <!-- 6. Detalhes da Finalização (Exclusivo da OS de Saída) -->
-            <div class="bloco-secao">
+            <div class="bloco-secao bloco-expansivel">
                 <div class="secao-titulo">Detalhes da Finalização</div>
                 <div style="margin-bottom: 6px;">
                     <div class="label">Motivo:</div>
@@ -934,7 +934,7 @@ async function imprimirOs(id, tipo = 'Entrada') {
             </div>
 
             <!-- 5. Detalhes do Serviço -->
-            <div class="bloco-secao">
+            <div class="bloco-secao bloco-expansivel">
                 <div class="secao-titulo">Detalhes do Serviço</div>
                 <div class="label">Problema Relatado:</div>
                 <div class="caixa-texto caixa-entrada-problema">${ordem.descricao_problema || ''}</div>
@@ -996,8 +996,18 @@ async function imprimirOs(id, tipo = 'Entrada') {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: 270mm;
+    min-height: 274mm;
     page-break-inside: avoid;
+  }
+  .pagina-os-topo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .bloco-expansivel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   /* ── 1. CABEÇALHO ── */
@@ -1113,18 +1123,23 @@ async function imprimirOs(id, tipo = 'Entrada') {
   }
   .caixa-entrada-problema {
     min-height: 72px;
+    flex: 1;
   }
   .caixa-entrada-obs {
     min-height: 110px;
+    flex: 1.4;
   }
   .caixa-saida-problema {
     min-height: 52px;
+    flex: 1;
   }
   .caixa-saida-obs {
     min-height: 68px;
+    flex: 1.2;
   }
   .caixa-saida-fin {
     min-height: 58px;
+    flex: 1;
   }
 
   /* ── VALOR TOTAL ── */
@@ -1168,8 +1183,8 @@ async function imprimirOs(id, tipo = 'Entrada') {
     display: flex;
     justify-content: space-around;
     padding: 0 10px;
-    margin-top: 80px;
-    margin-bottom: 8px;
+    margin-top: 55px;
+    margin-bottom: 4px;
   }
   .assinatura-bloco {
     text-align: center;
@@ -1187,11 +1202,10 @@ async function imprimirOs(id, tipo = 'Entrada') {
 
   @media print {
     html, body {
-      height: 100%;
       page-break-after: avoid;
     }
     .pagina-os {
-      min-height: auto;
+      min-height: 274mm;
     }
   }
 </style>
@@ -1199,7 +1213,7 @@ async function imprimirOs(id, tipo = 'Entrada') {
 <body>
 
 <div class="pagina-os">
-  <div>
+  <div class="pagina-os-topo">
     <!-- 1. CABEÇALHO -->
     <div class="cabecalho-container">
       <div class="cabecalho-col-logo">${logoHtml}</div>
@@ -1273,7 +1287,7 @@ async function loadFuncionarios() {
                 <td>${f.nome_os || '-'}</td>
                 <td>${renderBadgeCargo(f.role)}</td>
                 <td style="text-align: center; vertical-align: middle;">
-                    <div style="display: inline-flex; justify-content: center; align-items: center; gap: 6px; flex-wrap: nowrap;">
+                    <div class="os-actions-group">
                         <button class="btn btn-sm btn-primary" onclick="abrirModalFuncionario(${f.id}, '${f.nome}', '${f.nome_os || ''}', '${f.role}')" title="Editar"><i class="fas fa-edit"></i></button>
                         <button class="btn btn-sm btn-danger" onclick="excluirFuncionario(${f.id})" title="Excluir"><i class="fas fa-trash"></i></button>
                     </div>
@@ -1482,6 +1496,7 @@ async function loadSistema() {
             invoke('get_tamanho_banco')
         ]);
 
+        aplicarConfigGlobal(config);
         document.getElementById('sistema-nome-input').value = config.nome_sistema || '';
         document.getElementById('sistema-db-size').textContent = dbSize;
     }
@@ -1561,6 +1576,46 @@ async function limparClientesSistema() {
     }
 }
 
+async function resetarBancoSistema() {
+    const primeiraConfirmacao = confirm(
+        'ATENÇÃO CRÍTICA: Deseja realmente RESETAR TODO O BANCO DE DADOS DO ZERO?\n\n' +
+        'Isso irá apagar permanentemente:\n' +
+        '- Todas as Ordens de Serviço\n' +
+        '- Todos os Clientes\n' +
+        '- Todos os Funcionários (voltando apenas o Funcionário Exemplo)\n' +
+        '- Nome do Sistema, Dados da Empresa, Logo e Normas da OS\n' +
+        '- Tema e Senha do Painel (voltando aos valores padrão de fábrica)\n\n' +
+        'Esta ação NÃO pode ser desfeita!'
+    );
+    if (!primeiraConfirmacao) return;
+
+    const segundaConfirmacao = confirm(
+        'Confirmação final: Tem certeza absoluta que deseja apagar TUDO e restaurar o sistema do zero?'
+    );
+    if (!segundaConfirmacao) return;
+
+    try {
+        await invoke('resetar_banco_completo');
+        logoFileSelected = null;
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('tema_escuro', '0');
+
+        const brandNome = document.getElementById('brand-nome');
+        if (brandNome) brandNome.textContent = 'NOME EMPRESA';
+
+        showToast('Banco de dados resetado do zero com sucesso!', 'success');
+
+        loadDashboard();
+        loadClientes();
+        loadOrdens();
+        loadFuncionarios();
+        loadConfiguracoes();
+        loadSistema();
+    } catch (err) {
+        showToast('Erro ao resetar banco de dados: ' + err, 'error');
+    }
+}
+
 // --------------------------------------------------------
 // BACKUP E RESTAURAÇÃO DO BANCO
 // --------------------------------------------------------
@@ -1608,6 +1663,9 @@ async function onBackupFileSelected(event) {
             try {
                 await invoke('restaurar_backup', { base64Data: e.target.result });
                 showToast('Banco de dados restaurado com sucesso!', 'success');
+
+                const config = await invoke('get_configuracoes');
+                aplicarConfigGlobal(config);
 
                 loadDashboard();
                 loadClientes();
@@ -1827,17 +1885,26 @@ async function iniciarInstalacaoAtualizacao() {
     }
 }
 
+function aplicarConfigGlobal(config) {
+    if (!config) return;
+    if (config.tema_escuro === 1) {
+        document.body.classList.add('dark-theme');
+        localStorage.setItem('tema_escuro', '1');
+    } else {
+        document.body.classList.remove('dark-theme');
+        localStorage.setItem('tema_escuro', '0');
+    }
+    const brandNome = document.getElementById('brand-nome');
+    if (brandNome) {
+        brandNome.textContent = config.nome_sistema || 'NOME EMPRESA';
+    }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
     // Sincronizar tema e nome do sistema
     try {
         const config = await invoke('get_configuracoes');
-        if (config.tema_escuro === 1) {
-            document.body.classList.add('dark-theme');
-            localStorage.setItem('tema_escuro', '1');
-        }
-        if (config.nome_sistema) {
-            document.getElementById('brand-nome').textContent = config.nome_sistema;
-        }
+        aplicarConfigGlobal(config);
     } catch (e) {
         if (localStorage.getItem('tema_escuro') === '1') {
             document.body.classList.add('dark-theme');
