@@ -1771,8 +1771,20 @@ async function checarAtualizacao(manual = false) {
             if (metadata) {
                 update = {
                     version: metadata.version,
-                    downloadAndInstall: async () => {
-                        await invoke('plugin:updater|download_and_install', { rid: metadata.rid });
+                    rid: metadata.rid,
+                    downloadAndInstall: async (onEvent) => {
+                        const ChannelCtor = window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.Channel;
+                        if (!ChannelCtor) {
+                            throw new Error('Channel do Tauri não disponível para download.');
+                        }
+                        const channel = new ChannelCtor();
+                        if (typeof onEvent === 'function') {
+                            channel.onmessage = onEvent;
+                        }
+                        await invoke('plugin:updater|download_and_install', {
+                            onEvent: channel,
+                            rid: metadata.rid
+                        });
                     }
                 };
             }
@@ -1860,7 +1872,23 @@ async function iniciarInstalacaoAtualizacao() {
     showToast('Baixando e instalando atualização... Por favor, aguarde.', 'info');
 
     try {
-        await atualizacaoPendente.downloadAndInstall();
+        let downloaded = 0;
+        let contentLength = 0;
+        await atualizacaoPendente.downloadAndInstall((event) => {
+            if (!event || !event.event) return;
+            if (event.event === 'Started') {
+                contentLength = (event.data && event.data.contentLength) || 0;
+                console.log(`[Updater] Iniciando download (${contentLength} bytes)`);
+            } else if (event.event === 'Progress') {
+                downloaded += (event.data && event.data.chunkLength) || 0;
+                if (contentLength > 0) {
+                    const pct = Math.min(100, Math.round((downloaded / contentLength) * 100));
+                    console.log(`[Updater] Progresso: ${pct}%`);
+                }
+            } else if (event.event === 'Finished') {
+                console.log('[Updater] Download concluído, iniciando instalação...');
+            }
+        });
         showToast('Atualização instalada com sucesso! Reiniciando o Gestor OS...', 'success');
 
         const { relaunchFn } = await obterFuncoesUpdater();

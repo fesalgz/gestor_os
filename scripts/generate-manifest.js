@@ -18,10 +18,18 @@ function generateManifest() {
         return;
     }
 
-    // Procura o arquivo .exe e o arquivo .sig mais recentes
-    const files = fs.readdirSync(nsisDir);
-    const exeFile = files.find(f => f.endsWith('-setup.exe') && !f.includes('Ordens de'));
-    const sigFile = files.find(f => f.endsWith('-setup.exe.sig') && !f.includes('Ordens de'));
+    // Procura o arquivo .exe e o arquivo .sig correspondentes à versão atual (ou mais recentes)
+    const files = fs.readdirSync(nsisDir)
+        .filter(f => !f.includes('Ordens de'))
+        .sort((a, b) => {
+            const statA = fs.statSync(path.join(nsisDir, a)).mtimeMs;
+            const statB = fs.statSync(path.join(nsisDir, b)).mtimeMs;
+            return statB - statA;
+        });
+    const exeFile = files.find(f => f.includes(`_${version}_`) && f.endsWith('-setup.exe'))
+        || files.find(f => f.endsWith('-setup.exe'));
+    const sigFile = files.find(f => f.includes(`_${version}_`) && f.endsWith('-setup.exe.sig'))
+        || files.find(f => f.endsWith('-setup.exe.sig'));
 
     if (!exeFile || !sigFile) {
         console.warn('[Manifest] Arquivo .exe ou .sig não encontrado em:', nsisDir);
