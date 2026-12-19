@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor OS</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- BARRA LATERAL -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fas fa-tools"></i> <span id="brand-nome">NOME EMPRESA</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul class="nav">
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigate('dashboard')" id="nav-dashboard" class="nav-link active" title="Dashboard">
+                            <i class="fas fa-chart-line" style="width: 20px; text-align: center;"></i> <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigate('clientes')" id="nav-clientes" class="nav-link" title="Clientes">
+                            <i class="fas fa-users" style="width: 20px; text-align: center;"></i> <span>Clientes</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigate('os')" id="nav-os" class="nav-link" title="Ordens de Serviço">
+                            <i class="fas fa-clipboard-list" style="width: 20px; text-align: center;"></i> <span>Ordens de Serviço</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigate('funcionarios')" id="nav-funcionarios" class="nav-link" title="Funcionários">
+                            <i class="fas fa-user-tie" style="width: 20px; text-align: center;"></i> <span>Funcionários</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="javascript:void(0)" onclick="navigate('configuracoes')" id="nav-configuracoes" class="nav-link" title="Configurações">
+                            <i class="fas fa-cog" style="width: 20px; text-align: center;"></i> <span>Configurações</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+        <main class="main-content">
+            <header class="topbar">
+                <h1 id="topbar-title">Dashboard</h1>
+                <div class="user-info" style="display: flex; align-items: center; gap: 12px;">
+                    <a href="javascript:void(0)" id="btn-atualizacao" onclick="acionarBotaoAtualizacao()" title="Procurar Atualizações" class="topbar-icon-btn">
+                        <i class="fas fa-sync-alt" id="icon-atualizacao"></i>
+                    </a>
+                    <a href="javascript:void(0)" onclick="alternarTema()" title="Alternar Modo Escuro" class="topbar-icon-btn">
+                        <i class="fas fa-moon"></i>
+                    </a>
+                    <a href="javascript:void(0)" onclick="navigate('sistema')" title="Configurações do Sistema" class="topbar-icon-btn">
+                        <i class="fas fa-cogs"></i>
+                    </a>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                <!-- ========================================== -->
+                <!-- SEÇÃO: DASHBOARD                           -->
+                <!-- ========================================== -->
+                <section id="section-dashboard">
+                    <div class="dashboard-cards">
+                        <div class="card stat-card">
+                            <div class="card-icon blue"><i class="fas fa-folder-open"></i></div>
+                            <div class="card-info">
+                                <h3>OS Abertas</h3>
+                                <p class="stat-number" id="stat-abertas">0</p>
+                            </div>
+                        </div>
+
+                        <div class="card stat-card">
+                            <div class="card-icon green"><i class="fas fa-check-circle"></i></div>
+                            <div class="card-info">
+                                <h3>OS Finalizadas</h3>
+                                <p class="stat-number" id="stat-finalizadas">0</p>
+                            </div>
+                        </div>
+
+                        <div class="card stat-card">
+                            <div class="card-icon purple"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="card-info">
+                                <h3>Total Faturado</h3>
+                                <p class="stat-number" id="stat-faturado">R$ 0,00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card recent-orders">
+                        <div class="card-header">
+                            <h2>Últimas Ordens de Serviço</h2>
+                            <button class="btn btn-sm btn-primary" onclick="navigate('os')">Ver Todas</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>OS</th>
+                                        <th>Cliente</th>
+                                        <th>Data</th>
+                                        <th>Status</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-ultimas-ordens">
+                                    <tr><td colspan="5" class="text-center">Carregando...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- SEÇÃO: CLIENTES                            -->
+                <!-- ========================================== -->
+                <section id="section-clientes" style="display: none;">
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <h2>Gestão de Clientes</h2>
+                            <button class="btn btn-primary" onclick="abrirModalCliente()"><i class="fas fa-user-plus"></i> Novo Cliente</button>
+                        </div>
+                        <div style="margin: 15px 0 12px 0;">
+                            <div style="display: flex; align-items: center; gap: 18px; margin-bottom: 8px;">
+                                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Buscar por:</span>
+                                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; user-select: none;">
+                                    <input type="radio" name="tipo-busca-cliente" value="nome" checked onchange="alterarTipoBuscaCliente('nome')" style="accent-color: var(--primary); cursor: pointer; width: 16px; height: 16px;">
+                                    <span>Nome</span>
+                                </label>
+                                <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 14px; user-select: none;">
+                                    <input type="radio" name="tipo-busca-cliente" value="cpf" onchange="alterarTipoBuscaCliente('cpf')" style="accent-color: var(--primary); cursor: pointer; width: 16px; height: 16px;">
+                                    <span>CPF</span>
+                                </label>
+                            </div>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <div style="flex: 1;">
+                                    <input type="text" id="input-busca-cliente" class="form-control" placeholder="Buscar por nome do cliente..." oninput="onInputBuscaCliente(this)" onkeyup="if(event.key==='Enter') loadClientes()">
+                                </div>
+                                <button class="btn btn-secondary" onclick="loadClientes()"><i class="fas fa-search"></i> Buscar</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>CPF</th>
+                                        <th>Telefone</th>
+                                        <th style="width: 140px; text-align: center;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-clientes-body">
+                                    <tr><td colspan="4" class="text-center">Carregando clientes...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- SEÇÃO: ORDENS DE SERVIÇO                   -->
+                <!-- ========================================== -->
+                <section id="section-os" style="display: none;">
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <h2>Ordens de Serviço</h2>
+                            <button class="btn btn-primary" onclick="abrirModalOs()"><i class="fas fa-plus"></i> Nova OS</button>
+                        </div>
+
+                        <!-- Filtros e Busca -->
+                        <div style="margin: 15px 0 12px 0;">
+                            <div style="display: flex; gap: 8px; margin-bottom: 10px; align-items: center; flex-wrap: wrap;">
+                                <button class="btn btn-sm btn-secondary" onclick="loadOrdens('')">Todas</button>
+                                <button class="btn btn-sm btn-warning" onclick="loadOrdens('Aberto')">Abertas</button>
+                                <button class="btn btn-sm btn-success" onclick="loadOrdens('Finalizado')">Finalizadas</button>
+                            </div>
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <div style="flex: 1; min-width: 0;">
+                                    <input type="text" id="input-busca-os" class="form-control" placeholder="Buscar por número da OS..." oninput="loadOrdens(statusFiltroAtual)" onkeyup="if(event.key==='Enter') loadOrdens(statusFiltroAtual)">
+                                </div>
+                                <button class="btn btn-secondary" onclick="loadOrdens(statusFiltroAtual)"><i class="fas fa-search"></i> Buscar</button>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-os">
+                                <thead>
+                                    <tr>
+                                        <th>OS</th>
+                                        <th>Cliente</th>
+                                        <th>Data</th>
+                                        <th>Status</th>
+                                        <th>Aparelho</th>
+                                        <th>Valor</th>
+                                        <th class="th-acoes-os">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-os-body">
+                                    <tr><td colspan="7" class="text-center">Carregando ordens de serviço...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- SEÇÃO: FUNCIONÁRIOS                        -->
+                <!-- ========================================== -->
+                <section id="section-funcionarios" style="display: none;">
+                    <div class="card">
+                        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                            <h2>Funcionários</h2>
+                            <button class="btn btn-primary" onclick="abrirModalFuncionario()"><i class="fas fa-plus"></i> Novo Funcionário</button>
+                        </div>
+                        <div class="table-responsive" style="margin-top: 15px;">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 70px;">ID</th>
+                                        <th>Nome Completo</th>
+                                        <th>Nome na OS</th>
+                                        <th>Cargo</th>
+                                        <th style="width: 140px; text-align: center;">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabela-funcionarios-body">
+                                    <tr><td colspan="5" class="text-center">Carregando funcionários...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- SEÇÃO: CONFIGURAÇÕES (IDENTIDADE)          -->
+                <!-- ========================================== -->
+                <section id="section-configuracoes" style="display: none;">
+                    <div class="card" style="max-width: 800px; margin: 0 auto;">
+                        <div class="card-header">
+                            <h2>Identidade do Sistema e Comprovante de OS</h2>
+                        </div>
+                        <form onsubmit="salvarIdentidadeForm(event)" style="margin-top: 20px;">
+                            <div class="form-group">
+                                <label>Nome da Empresa / Loja</label>
+                                <input type="text" id="conf-empresa-nome" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Endereço Completo</label>
+                                <input type="text" id="conf-empresa-endereco" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Telefone / WhatsApp</label>
+                                <input type="text" id="conf-empresa-telefone" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Logotipo da Empresa (Comprovante de OS)</label>
+                                <div style="display: flex; align-items: center; gap: 16px; margin-top: 6px; padding: 12px; background: rgba(127,127,127,0.05); border: 1px dashed var(--border-color, #ccc); border-radius: 6px;">
+                                    <div id="conf-logo-preview-box" style="width: 140px; height: 60px; background: #fff; border: 1px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                        <img id="conf-logo-preview" src="" alt="Sem Logo" style="max-width: 100%; max-height: 100%; object-fit: contain; display: none;">
+                                        <span id="conf-logo-placeholder" style="font-size: 11px; color: #888;">Sem Logo</span>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <label for="conf-logo-input" class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">
+                                                <i class="fas fa-upload"></i> Escolher Imagem
+                                            </label>
+                                            <input type="file" id="conf-logo-input" accept="image/png, image/jpeg, image/webp, image/svg+xml" style="display: none;" onchange="onLogoSelected(event)">
+                                            <button type="button" id="btn-remover-logo" class="btn btn-danger btn-sm" onclick="removerLogoClick()" style="display: none;">
+                                                <i class="fas fa-trash"></i> Remover Logo
+                                            </button>
+                                        </div>
+                                        <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px; margin-bottom: 0;">Formatos aceitos: PNG, JPG, WEBP ou SVG.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Termos, Condições e Normas da OS</label>
+                                <textarea id="conf-normas-os" class="form-control" rows="8"></textarea>
+                            </div>
+                            <div style="text-align: right; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Salvar Alterações</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ========================================== -->
+                <!-- SEÇÃO: SISTEMA (PAINEL PROTEGIDO)          -->
+                <!-- ========================================== -->
+                <section id="section-sistema" style="display: none;">
+                    <!-- Autenticação -->
+                    <div id="sistema-auth-box" class="card" style="max-width: 450px; margin: 50px auto; text-align: center;">
+                        <i class="fas fa-lock" style="font-size: 40px; color: var(--primary); margin-bottom: 15px;"></i>
+                        <h2>Acesso Restrito</h2>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">Digite a senha mestra para acessar as configurações do sistema.</p>
+                        <form onsubmit="autenticarSistema(event)">
+                            <div class="form-group">
+                                <input type="password" id="sistema-senha-input" class="form-control" placeholder="Senha do painel..." required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Acessar</button>
+                        </form>
+                    </div>
+
+                    <!-- Painel Autorizado -->
+                    <div id="sistema-panel-box" style="display: none; max-width: 800px; margin: 0 auto;">
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div class="card-header">
+                                <h2>Configurações Globais</h2>
+                            </div>
+                            <form onsubmit="salvarNomeSistema(event)" style="margin-top: 15px;">
+                                <div class="form-group">
+                                    <label>Nome do Sistema (Exibido no Menu Lateral)</label>
+                                    <input type="text" id="sistema-nome-input" class="form-control" required>
+                                </div>
+                                <div style="text-align: right;">
+                                    <button type="submit" class="btn btn-primary btn-sm">Atualizar Nome</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card" style="margin-bottom: 20px;">
+                            <div class="card-header">
+                                <h2>Segurança do Painel</h2>
+                            </div>
+                            <form onsubmit="alterarSenhaPainel(event)" style="margin-top: 15px;">
+                                <div class="form-group">
+                                    <label>Senha Atual</label>
+                                    <input type="password" id="sistema-senha-atual" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nova Senha</label>
+                                    <input type="password" id="sistema-senha-nova" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirmar Nova Senha</label>
+                                    <input type="password" id="sistema-senha-conf" class="form-control" required>
+                                </div>
+                                <div style="text-align: right;">
+                                    <button type="submit" class="btn btn-primary btn-sm">Alterar Senha</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h2>Manutenção do Banco de Dados</h2>
+                            </div>
+
+                            <!-- Janelinha de Destaque: Tamanho do Banco -->
+                            <div style="background: rgba(127, 127, 127, 0.08); border: 1px solid var(--border-color, #333); border-radius: 8px; padding: 14px 18px; margin: 18px 0 20px 0; display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap;">
+                                <div style="display: flex; align-items: center; gap: 14px;">
+                                    <div style="width: 42px; height: 42px; border-radius: 8px; background: rgba(59, 130, 246, 0.15); color: #3b82f6; display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                                        <i class="fas fa-database"></i>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 600;">Tamanho Atual do Banco SQLite</div>
+                                        <div id="sistema-db-size" style="font-size: 18px; font-weight: bold; margin-top: 2px;">-</div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSistema()" title="Atualizar tamanho">
+                                    <i class="fas fa-sync-alt"></i> Atualizar
+                                </button>
+                            </div>
+
+                            <!-- Opções de Backup e Restauração -->
+                            <div style="margin-bottom: 22px;">
+                                <h3 style="font-size: 14px; margin-bottom: 8px;">Cópia de Segurança (Backup)</h3>
+                                <p style="color: var(--text-muted); font-size: 12.5px; margin-bottom: 12px;">
+                                    Gere cópias de segurança de todo o banco de dados (.db) na sua pasta Downloads ou restaure um backup anterior.
+                                </p>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="fazerBackupSistema()">
+                                        <i class="fas fa-download"></i> Fazer Backup (Exportar Banco)
+                                    </button>
+                                    <label for="input-importar-backup" class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">
+                                        <i class="fas fa-upload"></i> Importar / Restaurar Backup
+                                    </label>
+                                    <input type="file" id="input-importar-backup" accept=".db,.sqlite,.sqlite3" style="display: none;" onchange="onBackupFileSelected(event)">
+                                </div>
+                            </div>
+
+                            <hr style="border: none; border-top: 1px solid var(--border-color, rgba(127,127,127,0.2)); margin: 18px 0;">
+
+                            <!-- Ações Críticas de Limpeza -->
+                            <div>
+                                <h3 style="font-size: 14px; margin-bottom: 8px; color: #ef4444;">Ações Críticas de Limpeza</h3>
+                                <p style="color: var(--text-muted); font-size: 12.5px; margin-bottom: 12px;">
+                                    Exclusão em massa de registros. Recomendado realizar um backup antes de prosseguir.
+                                </p>
+                                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                                    <button class="btn btn-danger btn-sm" onclick="limparOsSistema()"><i class="fas fa-trash"></i> Limpar Todas as OS</button>
+                                    <button class="btn btn-danger btn-sm" onclick="limparClientesSistema()"><i class="fas fa-users-slash"></i> Limpar Todos os Clientes</button>
+                                    <button class="btn btn-danger btn-sm" onclick="resetarBancoSistema()"><i class="fas fa-exclamation-triangle"></i> Resetar Banco do Zero</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAIS DE INTERAÇÃO                        -->
+    <!-- ========================================== -->
+
+    <!-- Modal Cliente -->
+    <div id="modal-cliente" class="modal-backdrop" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-cliente-title">Novo Cliente</h3>
+                <button class="modal-close" onclick="fecharModalCliente()">&times;</button>
+            </div>
+            <form onsubmit="salvarClienteForm(event)">
+                <input type="hidden" id="cliente-id">
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input type="text" id="cliente-nome" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>CPF (11 dígitos) *</label>
+                    <input type="text" id="cliente-cpf" class="form-control" placeholder="000.000.000-00" maxlength="14" oninput="aplicarMascaraCpfInput(this)" required>
+                </div>
+                <div class="form-group">
+                    <label>Telefone / WhatsApp (DDD + 9 dígitos) *</label>
+                    <input type="text" id="cliente-tel" class="form-control" placeholder="(00) 00000-0000" maxlength="15" oninput="aplicarMascaraTelInput(this)" required>
+                </div>
+                <div class="form-group">
+                    <label>Observações</label>
+                    <textarea id="cliente-obs" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalCliente()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ordem de Serviço -->
+    <div id="modal-os" class="modal-backdrop" style="display: none;">
+        <div class="modal-content" style="max-width: 860px; width: 95%; max-height: 94vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="modal-os-title">Ordem de Serviço</h3>
+                <button class="modal-close" onclick="fecharModalOs()">&times;</button>
+            </div>
+            <form onsubmit="salvarOsForm(event)">
+                <input type="hidden" id="os-id">
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1.5fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Número da OS</label>
+                        <input type="text" id="os-numero" class="form-control" readonly>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Data de Abertura</label>
+                        <input type="date" id="os-data-abertura" class="form-control">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Atendente *</label>
+                        <select id="os-funcionario-nome" class="form-control" required></select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Cliente *</label>
+                        <select id="os-cliente-id" class="form-control" required></select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Status</label>
+                        <select id="os-status" class="form-control">
+                            <option value="Aberto">Aberto</option>
+                            <option value="Finalizado">Finalizado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Tipo de Aparelho *</label>
+                        <select id="os-selecao-aparelho" class="form-control" onchange="onAparelhoChange()" required>
+                            <option value="">Selecione o tipo...</option>
+                            <option value="Celular">Celular</option>
+                            <option value="Console">Console</option>
+                            <option value="Controle">Controle</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Marca *</label>
+                        <input type="text" id="os-aparelho-marca" class="form-control" placeholder="Ex: Sony, Apple, Samsung" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Modelo *</label>
+                        <input type="text" id="os-aparelho-modelo" class="form-control" placeholder="Ex: PS5, iPhone 14" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Cor *</label>
+                        <input type="text" id="os-aparelho-cor" class="form-control" placeholder="Ex: Preto, Branco" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Nº de Série *</label>
+                        <input type="text" id="os-aparelho-ns" class="form-control" placeholder="Nº de Série" required>
+                    </div>
+                    <div>
+                        <div id="container-imei" class="form-group" style="display: none; margin-bottom: 0;">
+                            <label>IMEI</label>
+                            <input type="text" id="os-aparelho-imei" class="form-control" placeholder="IMEI do aparelho">
+                        </div>
+                        <div id="container-outro" class="form-group" style="display: none; margin-bottom: 0;">
+                            <label>Especifique o Aparelho</label>
+                            <input type="text" id="os-aparelho-outro" class="form-control" placeholder="Qual o aparelho?">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Descrição do Defeito / Problema *</label>
+                        <textarea id="os-descricao-problema" class="form-control" rows="2" placeholder="Relato do cliente..." required></textarea>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Observações do Aparelho (Marcas, riscos, etc.)</label>
+                        <textarea id="os-observacoes-aparelho" class="form-control" rows="2" placeholder="Estado estético do aparelho..."></textarea>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="os-is-garantia" style="width: 18px; height: 18px; cursor: pointer;">
+                        <label for="os-is-garantia" style="margin: 0; cursor: pointer; font-weight: 500;">Ordem em Garantia</label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="margin: 0; font-weight: 600;">Valor (R$):</label>
+                        <input type="number" step="0.01" id="os-valor" class="form-control" style="width: 140px; font-weight: 600; text-align: right;" value="0">
+                    </div>
+                </div>
+
+                <div class="modal-footer" style="margin-top: 15px;">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalOs()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar Ordem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Finalizar OS -->
+    <div id="modal-finalizar-os" class="modal-backdrop" style="display: none;">
+        <div class="modal-content" style="max-width: 540px; width: 95%;">
+            <div class="modal-header">
+                <h3>Finalizar OS #<span id="finalizar-os-numero"></span></h3>
+                <button class="modal-close" onclick="fecharModalFinalizar()">&times;</button>
+            </div>
+            <form onsubmit="salvarFinalizacaoForm(event)">
+                <input type="hidden" id="finalizar-os-id">
+                <div class="form-group">
+                    <label>Motivo da Finalização *</label>
+                    <select id="finalizar-motivo" class="form-control" onchange="onFinalizarMotivoChange()" required>
+                        <option value="">Selecione um motivo...</option>
+                        <option value="Reparo Concluído">Reparo Concluído</option>
+                        <option value="Sem Defeito Constatado">Sem Defeito Constatado</option>
+                        <option value="Orçamento Recusado">Orçamento Recusado</option>
+                        <option value="Cancelamento a Pedido do Cliente">Cancelamento a Pedido do Cliente</option>
+                        <option value="Aparelho Abandonado">Aparelho Abandonado</option>
+                        <option value="Sem Reparo Técnico">Sem Reparo Técnico</option>
+                    </select>
+                </div>
+                <div id="container-finalizar-justificativa" class="form-group" style="display: none;">
+                    <label id="label-finalizar-justificativa" style="display: block; margin-bottom: 8px;">Justificativa / Detalhes</label>
+                    <textarea id="finalizar-justificativa" class="form-control" rows="2" placeholder="Informe a justificativa..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Serviço / Reparo Realizado</label>
+                    <textarea id="finalizar-defeito" class="form-control" rows="2" placeholder="Detalhes do reparo..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Observações Finais</label>
+                    <textarea id="finalizar-obs" class="form-control" rows="2" placeholder="Observações de entrega..."></textarea>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="checkbox" id="finalizar-garantia" style="width: 18px; height: 18px; cursor: pointer;">
+                        <label for="finalizar-garantia" style="margin: 0; cursor: pointer; font-weight: 500;">Garantia</label>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="margin: 0; font-weight: 600;">Valor Final (R$):</label>
+                        <input type="number" step="0.01" id="finalizar-valor" class="form-control" style="width: 140px; font-weight: 600; text-align: right;" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer" style="margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalFinalizar()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Concluir Finalização</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Funcionário -->
+    <div id="modal-funcionario" class="modal-backdrop" style="display: none;">
+        <div class="modal-content" style="max-width: 450px;">
+            <div class="modal-header">
+                <h3 id="modal-func-title">Funcionário</h3>
+                <button class="modal-close" onclick="fecharModalFuncionario()">&times;</button>
+            </div>
+            <form onsubmit="salvarFuncionarioForm(event)">
+                <input type="hidden" id="func-id">
+                <div class="form-group">
+                    <label>Nome Completo *</label>
+                    <input type="text" id="func-nome" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Nome na OS (Como aparecerá na impressão) *</label>
+                    <input type="text" id="func-nome-os" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Cargo</label>
+                    <select id="func-role" class="form-control">
+                        <option value="atendente">Atendente</option>
+                        <option value="gerente">Gerente</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="fecharModalFuncionario()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL DE ATUALIZAÇÃO DO SISTEMA -->
+    <div id="modal-atualizacao" class="modal-backdrop" style="display: none;">
+        <div class="modal-content" style="max-width: 480px; width: 92%;">
+            <div class="modal-header">
+                <h3 style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-arrow-circle-down" style="color: #22c55e;"></i> Atualização Disponível
+                </h3>
+                <button class="modal-close" onclick="fecharModalAtualizacao()">&times;</button>
+            </div>
+            <div style="padding: 10px 0; font-size: 14px; line-height: 1.6; color: var(--text-main);">
+                <p>Uma nova versão do <strong>Gestor OS</strong> (<span id="modal-update-version" style="color: #22c55e; font-weight: 700;"></span>) está pronta para ser instalada.</p>
+                <p style="margin-top: 10px; color: var(--text-muted); font-size: 13px;">Deseja realizar a atualização agora? O aplicativo será reiniciado automaticamente ao concluir.</p>
+            </div>
+            <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                <button type="button" class="btn btn-secondary" onclick="fecharModalAtualizacao()">Lembrar Mais Tarde</button>
+                <button type="button" class="btn btn-success" id="btn-confirmar-update" onclick="iniciarInstalacaoAtualizacao()" style="background-color: #22c55e; border-color: #22c55e; color: #fff;">
+                    <i class="fas fa-sync-alt"></i> Atualizar Agora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--shadow-md);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+        .modal-header h3 { margin: 0; }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 15px;
+        }
+    </style>
+
+    <script src="js/app.js"></script>
+</body>
+
+</html>

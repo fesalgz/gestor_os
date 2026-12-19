@@ -1,49 +1,19 @@
 {
-  "name": "ordens-de-servico-cobrinha",
-  "version": "2.2.0",
+  "name": "gestor_os",
+  "version": "3.0.0",
   "description": "Sistema de Ordem de Serviço",
-  "main": "main.js",
   "author": "Felipe Salgado",
   "scripts": {
-    "start": "node server.js",
-    "dev": "electron .",
-    "build": "electron-builder"
-  },
-  "dependencies": {
-    "ejs": "^3.1.9",
-    "electron-updater": "^6.8.3",
-    "express": "^4.18.2",
-    "express-session": "^1.19.0",
-    "method-override": "^3.0.0",
-    "multer": "^2.1.1",
-    "sqlite3": "^6.0.1"
+    "dev": "tauri dev",
+    "build": "dotenv -- tauri build --ci && node scripts/generate-manifest.js",
+    "tauri": "dotenv -- tauri"
   },
   "devDependencies": {
-    "electron": "^29.1.0",
-    "electron-builder": "^24.13.3"
+    "@tauri-apps/cli": "^2.0.0",
+    "dotenv-cli": "^11.1.0"
   },
-  "build": {
-    "appId": "com.ordensdeservico.app",
-    "productName": "Ordens de Serviço",
-    "directories": {
-      "output": "dist"
-    },
-    "publish": {
-      "provider": "github",
-      "channel": "latest",
-      "owner": "fesalgz",
-      "repo": "ods_cobrinha"
-    },
-    "win": {
-      "icon": "icon.ico",
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    }
+  "dependencies": {
+    "@tauri-apps/plugin-process": "^2.4.0",
+    "@tauri-apps/plugin-updater": "^2.14.1"
   }
 }
