@@ -804,3 +804,69 @@ body.dark-theme .alert-success {
     color: #68d391;
     border-color: rgba(56, 161, 105, 0.3);
 }
+
+/* ========================================================
+   MODO DESEMPENHO (PCs antigos / placas Intel integradas)
+   Remove desfoques (backdrop-filter), sombras, gradientes
+   e animações pesadas para evitar travamentos na GPU.
+   ======================================================== */
+body.performance-mode {
+    --glass-blur: none;
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-neon: none;
+    --transition: none;
+    --bg-sidebar: #0f0f0f;
+    --bg-card: #ffffff;
+    background-image: none !important;
+}
+
+body.dark-theme.performance-mode {
+    --bg-body: #0b0b0b;
+    --bg-sidebar: #0a0a0a;
+    --bg-card: #161616;
+}
+
+body.performance-mode *,
+body.performance-mode *::before,
+body.performance-mode *::after {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+body.performance-mode .sidebar,
+body.performance-mode .topbar,
+body.performance-mode .card,
+body.performance-mode .modal-backdrop,
+body.performance-mode .modal-content {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+body.performance-mode .topbar,
+body.performance-mode .form-control {
+    background-color: #ffffff;
+}
+
+body.dark-theme.performance-mode .topbar,
+body.dark-theme.performance-mode .form-control {
+    background-color: #161616;
+}
+
+body.performance-mode .modal-backdrop {
+    background: rgba(0, 0, 0, 0.8) !important;
+}
+
+body.performance-mode .stat-card:hover,
+body.performance-mode .btn-primary:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+body.performance-mode .topbar-icon-btn.update-pronta {
+    animation: none !important;
+    box-shadow: none !important;
+}

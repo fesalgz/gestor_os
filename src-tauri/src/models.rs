@@ -93,6 +93,7 @@ pub struct Configuracoes {
     pub empresa_telefone: Option<String>,
     pub logo_path: Option<String>,
     pub tema_escuro: i64,
+    pub modo_desempenho: i64,
     pub senha_painel: Option<String>,
     pub normas_os: Option<String>,
 }

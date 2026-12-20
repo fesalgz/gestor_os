@@ -869,7 +869,7 @@ pub fn get_configuracoes(state: tauri::State<DatabaseState>) -> Result<Configura
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     conn.query_row(
         "SELECT id, nome_sistema, empresa_nome, empresa_endereco, empresa_telefone,
-                logo_path, tema_escuro, senha_painel, normas_os
+                logo_path, COALESCE(tema_escuro, 0), COALESCE(modo_desempenho, 0), senha_painel, normas_os
          FROM configuracoes WHERE id = 1",
         [],
         |r| {
@@ -881,8 +881,9 @@ pub fn get_configuracoes(state: tauri::State<DatabaseState>) -> Result<Configura
                 empresa_telefone: r.get(4)?,
                 logo_path: r.get(5)?,
                 tema_escuro: r.get(6)?,
-                senha_painel: r.get(7)?,
-                normas_os: r.get(8)?,
+                modo_desempenho: r.get(7)?,
+                senha_painel: r.get(8)?,
+                normas_os: r.get(9)?,
             })
         },
     )
@@ -893,7 +894,7 @@ pub fn get_configuracoes(state: tauri::State<DatabaseState>) -> Result<Configura
 pub fn toggle_tema(state: tauri::State<DatabaseState>) -> Result<i64, String> {
     let conn = state.conn.lock().map_err(|e| e.to_string())?;
     let tema_atual: i64 = conn
-        .query_row("SELECT tema_escuro FROM configuracoes WHERE id = 1", [], |r| {
+        .query_row("SELECT COALESCE(tema_escuro, 0) FROM configuracoes WHERE id = 1", [], |r| {
             r.get(0)
         })
         .unwrap_or(0);
@@ -906,6 +907,27 @@ pub fn toggle_tema(state: tauri::State<DatabaseState>) -> Result<i64, String> {
     .map_err(|e| e.to_string())?;
 
     Ok(novo_tema)
+}
+
+#[tauri::command]
+pub fn toggle_modo_desempenho(state: tauri::State<DatabaseState>) -> Result<i64, String> {
+    let conn = state.conn.lock().map_err(|e| e.to_string())?;
+    let atual: i64 = conn
+        .query_row(
+            "SELECT COALESCE(modo_desempenho, 0) FROM configuracoes WHERE id = 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or(0);
+
+    let novo = if atual == 1 { 0 } else { 1 };
+    conn.execute(
+        "UPDATE configuracoes SET modo_desempenho = ? WHERE id = 1",
+        [novo],
+    )
+    .map_err(|e| e.to_string())?;
+
+    Ok(novo)
 }
 
 #[tauri::command]
