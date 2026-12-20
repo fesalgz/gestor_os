@@ -183,6 +183,7 @@ async function loadDashboard() {
 // 2. CLIENTES
 // --------------------------------------------------------
 let clientesList = [];
+let clienteBuscaTimer = null;
 
 function getTipoBuscaCliente() {
     const radio = document.querySelector('input[name="tipo-busca-cliente"]:checked');
@@ -210,7 +211,8 @@ function onInputBuscaCliente(el) {
     if (tipo === 'cpf') {
         el.value = formatarCpf(el.value);
     }
-    loadClientes();
+    clearTimeout(clienteBuscaTimer);
+    clienteBuscaTimer = setTimeout(() => loadClientes(), 140);
 }
 
 async function loadClientes() {
@@ -331,6 +333,12 @@ async function excluirCliente(id) {
 // --------------------------------------------------------
 let ordensList = [];
 let statusFiltroAtual = '';
+let osBuscaTimer = null;
+
+function onInputBuscaOs() {
+    clearTimeout(osBuscaTimer);
+    osBuscaTimer = setTimeout(() => loadOrdens(statusFiltroAtual), 140);
+}
 
 async function loadOrdens(statusFilter = '') {
     statusFiltroAtual = statusFilter;
@@ -1598,7 +1606,10 @@ async function resetarBancoSistema() {
         await invoke('resetar_banco_completo');
         logoFileSelected = null;
         document.body.classList.remove('dark-theme');
+        document.body.classList.remove('performance-mode');
         localStorage.setItem('tema_escuro', '0');
+        localStorage.setItem('modo_desempenho', '0');
+        atualizarUiModoDesempenho(false);
 
         const brandNome = document.getElementById('brand-nome');
         if (brandNome) brandNome.textContent = 'NOME EMPRESA';
@@ -1704,6 +1715,35 @@ async function alternarTema() {
         document.body.classList.toggle('dark-theme');
         const isDark = document.body.classList.contains('dark-theme');
         localStorage.setItem('tema_escuro', isDark ? '1' : '0');
+    }
+}
+
+function atualizarUiModoDesempenho(ativo) {
+    document.body.classList.toggle('performance-mode', !!ativo);
+    localStorage.setItem('modo_desempenho', ativo ? '1' : '0');
+
+    const btnSys = document.getElementById('btn-sistema-desempenho');
+    if (btnSys) {
+        btnSys.textContent = ativo ? 'Desativar Modo Desempenho' : 'Ativar Modo Desempenho';
+        btnSys.className = ativo ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    }
+}
+
+async function alternarModoDesempenho() {
+    try {
+        const novoModo = await invoke('toggle_modo_desempenho');
+        const ativo = novoModo === 1;
+        atualizarUiModoDesempenho(ativo);
+
+        if (ativo) {
+            showToast('Modo Desempenho ativado! Efeitos pesados removidos. Reinicie o app para também desativar a aceleração de GPU.', 'success');
+        } else {
+            showToast('Modo Desempenho desativado! Efeitos visuais restaurados. Reinicie o app para reativar a GPU.', 'info');
+        }
+    } catch (err) {
+        const ativo = !document.body.classList.contains('performance-mode');
+        atualizarUiModoDesempenho(ativo);
+        showToast('Modo Desempenho ' + (ativo ? 'ativado' : 'desativado') + ' localmente.', 'info');
     }
 }
 
@@ -1922,6 +1962,7 @@ function aplicarConfigGlobal(config) {
         document.body.classList.remove('dark-theme');
         localStorage.setItem('tema_escuro', '0');
     }
+    atualizarUiModoDesempenho(config.modo_desempenho === 1);
     const brandNome = document.getElementById('brand-nome');
     if (brandNome) {
         brandNome.textContent = config.nome_sistema || 'NOME EMPRESA';
@@ -1929,15 +1970,18 @@ function aplicarConfigGlobal(config) {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-    // Sincronizar tema e nome do sistema
+    if (localStorage.getItem('tema_escuro') === '1') {
+        document.body.classList.add('dark-theme');
+    }
+    if (localStorage.getItem('modo_desempenho') === '1') {
+        atualizarUiModoDesempenho(true);
+    }
+
+    // Sincronizar tema, desempenho e nome do sistema
     try {
         const config = await invoke('get_configuracoes');
         aplicarConfigGlobal(config);
-    } catch (e) {
-        if (localStorage.getItem('tema_escuro') === '1') {
-            document.body.classList.add('dark-theme');
-        }
-    }
+    } catch (e) {}
 
     navigate('dashboard');
 

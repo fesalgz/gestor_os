@@ -39,6 +39,21 @@ fn get_database_info(state: tauri::State<db::DatabaseState>) -> Result<db::Datab
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if db::is_modo_desempenho_enabled() {
+        let existing = std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS").unwrap_or_default();
+        if !existing.contains("--disable-gpu") {
+            let updated = if existing.trim().is_empty() {
+                "--disable-gpu".to_string()
+            } else {
+                format!("{} --disable-gpu", existing.trim())
+            };
+            // Em Rust 2024, set_var é unsafe; seguro aqui pois roda antes da criação do WebView2/threads.
+            unsafe {
+                std::env::set_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", updated);
+            }
+        }
+    }
+
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
@@ -147,6 +162,7 @@ pub fn run() {
             commands::salvar_logo,
             commands::remover_logo,
             commands::toggle_tema,
+            commands::toggle_modo_desempenho,
             commands::salvar_identidade,
             commands::salvar_nome_sistema,
             commands::verificar_senha_painel,

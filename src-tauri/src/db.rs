@@ -1,4 +1,4 @@
-use rusqlite::Connection;
+use rusqlite::{Connection, OpenFlags};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -63,6 +63,33 @@ pub fn resolve_db_path() -> PathBuf {
     }
 
     PathBuf::from("sistema.db")
+}
+
+/// Verifica de forma somente leitura se o Modo Desempenho está ativado antes de criar a janela WebView2.
+pub fn is_modo_desempenho_enabled() -> bool {
+    let mut candidates = Vec::new();
+    if let Some(roaming) = dirs::data_dir() {
+        candidates.push(roaming.join("com.salgatech.gestoros").join("database").join("sistema.db"));
+        candidates.push(roaming.join("com.salgatech.gestoros").join("sistema.db"));
+    }
+    candidates.push(PathBuf::from("database").join("sistema.db"));
+
+    for path in candidates {
+        if path.is_file() {
+            if let Ok(conn) = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY) {
+                let enabled: i64 = conn
+                    .query_row(
+                        "SELECT COALESCE(modo_desempenho, 0) FROM configuracoes WHERE id = 1",
+                        [],
+                        |r| r.get(0),
+                    )
+                    .unwrap_or(0);
+                return enabled == 1;
+            }
+            break;
+        }
+    }
+    false
 }
 
 /// Conecta ao SQLite e garante que a estrutura de tabelas exista sem alterar ou sobrescrever dados existentes.
@@ -155,17 +182,20 @@ pub fn init_db(path: &Path) -> Result<Connection, rusqlite::Error> {
             empresa_telefone TEXT,
             logo_path TEXT,
             tema_escuro INTEGER DEFAULT 0,
+            modo_desempenho INTEGER DEFAULT 0,
             senha_painel TEXT,
             normas_os TEXT
         )
     ", [])?;
 
+    let _ = conn.execute("ALTER TABLE configuracoes ADD COLUMN modo_desempenho INTEGER DEFAULT 0", []);
+
     let config_count: i64 = conn.query_row("SELECT COUNT(*) FROM configuracoes", [], |r| r.get(0)).unwrap_or(0);
     if config_count == 0 {
         let default_senha = std::env::var("DEFAULT_ADMIN_PASSWORD").unwrap_or_else(|_| "admin".to_string());
         let _ = conn.execute(
-            "INSERT INTO configuracoes (id, nome_sistema, empresa_nome, empresa_endereco, empresa_telefone, tema_escuro, senha_painel)
-             VALUES (1, 'NOME EMPRESA', 'NOME EMPRESA', 'Endereço da Empresa', 'Telefone: (00) 0000-0000', 0, ?1)",
+            "INSERT INTO configuracoes (id, nome_sistema, empresa_nome, empresa_endereco, empresa_telefone, tema_escuro, modo_desempenho, senha_painel)
+             VALUES (1, 'NOME EMPRESA', 'NOME EMPRESA', 'Endereço da Empresa', 'Telefone: (00) 0000-0000', 0, 0, ?1)",
             [&default_senha],
         );
     }
