@@ -26,10 +26,12 @@ function generateManifest() {
             const statB = fs.statSync(path.join(nsisDir, b)).mtimeMs;
             return statB - statA;
         });
-    const exeFile = files.find(f => f.includes(`_${version}_`) && f.endsWith('-setup.exe'))
-        || files.find(f => f.endsWith('-setup.exe'));
-    const sigFile = files.find(f => f.includes(`_${version}_`) && f.endsWith('-setup.exe.sig'))
-        || files.find(f => f.endsWith('-setup.exe.sig'));
+    const candidateExes = files.filter(f => f.endsWith('-setup.exe'));
+    const exeFile =
+        candidateExes.find(f => f.includes(`_${version}_`) && fs.existsSync(path.join(nsisDir, `${f}.sig`))) ||
+        candidateExes.find(f => fs.existsSync(path.join(nsisDir, `${f}.sig`)));
+
+    const sigFile = exeFile ? `${exeFile}.sig` : null;
 
     if (!exeFile || !sigFile) {
         console.warn('[Manifest] Arquivo .exe ou .sig não encontrado em:', nsisDir);
@@ -38,7 +40,8 @@ function generateManifest() {
 
     const githubRepo = process.env.GITHUB_REPO || 'fesalgz/gestor_os';
     const sigContent = fs.readFileSync(path.join(nsisDir, sigFile), 'utf-8').trim();
-    const downloadUrl = `https://github.com/${githubRepo}/releases/download/v${version}/${encodeURIComponent(exeFile)}`;
+    const releaseFileName = exeFile.replace(/\s+/g, '_');
+    const downloadUrl = `https://github.com/${githubRepo}/releases/download/v${version}/${encodeURIComponent(releaseFileName)}`;
 
     const manifest = {
         version: version,
